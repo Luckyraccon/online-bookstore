@@ -6,22 +6,22 @@ USE Bookstore;
 
 -- ---------- Catalog data (what the store starts with) ----------
 
-INSERT INTO Administrator (AdminID, Name, Email) VALUES
-(1,  'Sarah Mitchell',   's.mitchell@bookstore.example.com'),
-(2,  'David Park',       'd.park@bookstore.example.com'),
-(3,  'Jessica Alvarez',  'j.alvarez@bookstore.example.com'),
-(4,  'Michael Reyes',    'm.reyes@bookstore.example.com'),
-(5,  'Laura Bennett',    'l.bennett@bookstore.example.com'),
-(6,  'Chris Thompson',   'c.thompson@bookstore.example.com'),
-(7,  'Natalie Wong',     'n.wong@bookstore.example.com'),
-(8,  'Brian Foster',     'b.foster@bookstore.example.com'),
-(9,  'Megan Ortiz',      'm.ortiz@bookstore.example.com'),
-(10, 'Tyler Hughes',     't.hughes@bookstore.example.com'),
-(11, 'Rachel Singh',     'r.singh@bookstore.example.com'),
-(12, 'Jordan Lee',       'j.lee@bookstore.example.com'),
-(13, 'Alyssa Cruz',      'a.cruz@bookstore.example.com'),
-(14, 'Nathan Gray',      'n.gray@bookstore.example.com'),
-(15, 'Vanessa Diaz',     'v.diaz@bookstore.example.com');
+INSERT INTO Administrator (AdminID, Name, Email, Password) VALUES
+(1,  'Sarah Mitchell',   's.mitchell@bookstore.example.com',  'sarah123'),
+(2,  'David Park',       'd.park@bookstore.example.com',      'david123'),
+(3,  'Jessica Alvarez',  'j.alvarez@bookstore.example.com',   'jessica123'),
+(4,  'Michael Reyes',    'm.reyes@bookstore.example.com',     'michael123'),
+(5,  'Laura Bennett',    'l.bennett@bookstore.example.com',   'laura123'),
+(6,  'Chris Thompson',   'c.thompson@bookstore.example.com',  'chris123'),
+(7,  'Natalie Wong',     'n.wong@bookstore.example.com',      'natalie123'),
+(8,  'Brian Foster',     'b.foster@bookstore.example.com',    'brian123'),
+(9,  'Megan Ortiz',      'm.ortiz@bookstore.example.com',     'megan123'),
+(10, 'Tyler Hughes',     't.hughes@bookstore.example.com',    'tyler123'),
+(11, 'Rachel Singh',     'r.singh@bookstore.example.com',     'rachel123'),
+(12, 'Jordan Lee',       'j.lee@bookstore.example.com',       'jordan123'),
+(13, 'Alyssa Cruz',      'a.cruz@bookstore.example.com',      'alyssa123'),
+(14, 'Nathan Gray',      'n.gray@bookstore.example.com',      'nathan123'),
+(15, 'Vanessa Diaz',     'v.diaz@bookstore.example.com',      'vanessa123');
 
 
 INSERT INTO Categories (CategoryID, CategoryName) VALUES
@@ -101,22 +101,22 @@ INSERT INTO BookAuthors (BookID, AuthorID) VALUES
 
 -- ---------- Sample customer activity (the app adds more of these) ----------
 
-INSERT INTO Customer (CustomerID, Name, Email) VALUES
-(1,  'Maria Lopez',      'maria.lopez@example.com'),
-(2,  'James Chen',       'james.chen@example.com'),
-(3,  'Aisha Patel',      'aisha.patel@example.com'),
-(4,  'Daniel Nguyen',    'daniel.nguyen@example.com'),
-(5,  'Sofia Ramirez',    'sofia.ramirez@example.com'),
-(6,  'Ethan Brooks',     'ethan.brooks@example.com'),
-(7,  'Priya Shah',       'priya.shah@example.com'),
-(8,  'Marcus Johnson',   'marcus.johnson@example.com'),
-(9,  'Emily Carter',     'emily.carter@example.com'),
-(10, 'Kevin Tran',       'kevin.tran@example.com'),
-(11, 'Olivia Martinez',  'olivia.martinez@example.com'),
-(12, 'Ryan Kim',         'ryan.kim@example.com'),
-(13, 'Hannah Wilson',    'hannah.wilson@example.com'),
-(14, 'Luis Hernandez',   'luis.hernandez@example.com'),
-(15, 'Grace Okafor',     'grace.okafor@example.com');
+INSERT INTO Customer (CustomerID, Name, Email, Password) VALUES
+(1,  'Maria Lopez',      'maria.lopez@example.com',      'maria123'),
+(2,  'James Chen',       'james.chen@example.com',       'james123'),
+(3,  'Aisha Patel',      'aisha.patel@example.com',      'aisha123'),
+(4,  'Daniel Nguyen',    'daniel.nguyen@example.com',    'daniel123'),
+(5,  'Sofia Ramirez',    'sofia.ramirez@example.com',    'sofia123'),
+(6,  'Ethan Brooks',     'ethan.brooks@example.com',     'ethan123'),
+(7,  'Priya Shah',       'priya.shah@example.com',       'priya123'),
+(8,  'Marcus Johnson',   'marcus.johnson@example.com',   'marcus123'),
+(9,  'Emily Carter',     'emily.carter@example.com',     'emily123'),
+(10, 'Kevin Tran',       'kevin.tran@example.com',       'kevin123'),
+(11, 'Olivia Martinez',  'olivia.martinez@example.com',  'olivia123'),
+(12, 'Ryan Kim',         'ryan.kim@example.com',         'ryan123'),
+(13, 'Hannah Wilson',    'hannah.wilson@example.com',    'hannah123'),
+(14, 'Luis Hernandez',   'luis.hernandez@example.com',   'luis123'),
+(15, 'Grace Okafor',     'grace.okafor@example.com',     'grace123');
 
 -- One cart per customer (CustomerID is UNIQUE in Cart)
 INSERT INTO Cart (CartID, CustomerID, CreatedDate) VALUES

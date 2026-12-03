@@ -9,13 +9,15 @@ Use Bookstore;
 Create Table Customer(
    CustomerID INT Primary Key Auto_Increment,
    Name VarChar(100) NOT NULL,
-   Email VarChar(100) NOT NULL Unique
+   Email VarChar(100) NOT NULL Unique,
+   Password VarChar(50) NOT NULL
 );
 
 Create Table Administrator(
     AdminID INT Primary Key Auto_Increment,
     Name VarChar(100) NOT NULL,
-    Email VarChar(100) NOT NULL Unique
+    Email VarChar(100) NOT NULL Unique,
+    Password VarChar(50) NOT NULL
 );
 
 Create Table Categories(
