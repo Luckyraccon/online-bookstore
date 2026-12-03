@@ -5,7 +5,7 @@ import java.sql.SQLException; //process database oprational errors
 
 public class DatabaseConnection {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/OnlineBookstore";
+    private static final String URL = "jdbc:mysql://localhost:3306/Bookstore";
 
 
     private static final String USER = "root";
