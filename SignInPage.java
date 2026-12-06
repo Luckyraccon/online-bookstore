@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import database.DatabaseConnection;
 
 // Sign In page. Customers sign in with their email and password.
 public class SignInPage extends JPanel {
