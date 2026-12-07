@@ -146,6 +146,28 @@ public class AdministratorDAO {
     }
 
 
+    public Administrator login(String email, String password)
+            throws SQLException {
+
+        String sql = "SELECT * FROM Administrator WHERE Email = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, email);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+
+                if (rs.next() && rs.getString("Password").equals(password)) {
+                    return mapRow(rs);
+                }
+            }
+        }
+
+        return null;
+    }
+
+
     // Helper method
 
     private Administrator mapRow(ResultSet rs)

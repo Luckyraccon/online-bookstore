@@ -1,12 +1,26 @@
+import dao.CartDAO;
+import dao.CartItemsDAO;
+import model.Cart;
+import model.CartItems;
+
 import javax.swing.*;
 import javax.swing.border.*;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.text.DefaultFormatter;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.font.TextAttribute;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 // Main window for the Online Bookstore.
@@ -22,6 +36,8 @@ public class TitlePage extends JFrame {
     static final Color ORANGE = new Color(0xF08A00);
     static final Color BOX_BORDER = new Color(0x7F9DB9);
     static final Color MUTED = new Color(0x5E5E5E);
+    static final Color ERROR = new Color(0xB00000);
+    static final Color SUCCESS = new Color(0x2E7D32);
 
     // Uses Verdana/Georgia on Windows, falls back to similar fonts elsewhere
     static final String BODY = pickFont("Verdana", "Tahoma", "DejaVu Sans", "SansSerif");
@@ -32,6 +48,7 @@ public class TitlePage extends JFrame {
     // Signed-in customer (-1 / null means guest)
     private int customerId = -1;
     private String customerName = null;
+    private int adminId = -1;
 
     private final CardLayout cards = new CardLayout();
     private final JPanel pages = new JPanel(cards);
@@ -39,6 +56,7 @@ public class TitlePage extends JFrame {
     private final java.util.Set<String> builtPages = new java.util.HashSet<>();
     private JLabel selectedTab;
     private JLabel welcome;
+    private JLabel cartInfo;
 
     public TitlePage() {
         super("Online Bookstore - Home");
@@ -69,6 +87,13 @@ public class TitlePage extends JFrame {
         pages.setBackground(Color.WHITE);
         addPage("Home", buildHome());
         addPage("Sign In", new SignInPage(this));
+        addPage("New Customer", new NewCustomerPage(this));
+        SearchPage search = new SearchPage(this);
+        addPage("Search Books", search);
+        addPage("Categories", new CategoriesPage(this, search));
+        addPage("My Cart", new CartPage(this));
+        addPage("Order History", new OrderHistoryPage(this));
+        addPage("Staff Login", new StaffPage(this));
         page.add(pages, BorderLayout.CENTER);
 
         background.add(page, BorderLayout.CENTER);
@@ -200,6 +225,7 @@ public class TitlePage extends JFrame {
         customerName = name;
         welcome.setText("Welcome, " + name + "!");
         tabs.get("Sign In").setText("Sign Out");
+        updateCart();
         showPage("Home");
     }
 
@@ -208,7 +234,50 @@ public class TitlePage extends JFrame {
         customerName = null;
         welcome.setText("Welcome, Guest!");
         tabs.get("Sign In").setText("Sign In");
+        updateCart();
         showPage("Home");
+    }
+
+    public Cart customerCart() throws SQLException {
+        CartDAO carts = new CartDAO();
+        Cart cart = carts.getCartByCustomerID(customerId);
+        if (cart == null) {
+            carts.createCart(customerId);
+            cart = carts.getCartByCustomerID(customerId);
+        }
+        return cart;
+    }
+
+    public void updateCart() {
+        cartCount = 0;
+        try {
+            if (isSignedIn()) {
+                for (CartItems item : new CartItemsDAO().getCartItems(customerCart().getCartID())) {
+                    cartCount += item.getQuantity();
+                }
+            }
+        } catch (SQLException e) {
+            cartCount = 0;
+        }
+        cartInfo.setText(cartCount + (cartCount == 1 ? " item" : " items") + " in your cart");
+    }
+
+    public boolean isStaff() {
+        return adminId != -1;
+    }
+
+    public int getAdminId() {
+        return adminId;
+    }
+
+    public void staffSignIn(int id) {
+        adminId = id;
+        tabs.get("Staff Login").setText("Staff Panel");
+    }
+
+    public void staffSignOut() {
+        adminId = -1;
+        tabs.get("Staff Login").setText("Staff Login");
     }
 
     // ---------- Shared pieces for every page ----------
@@ -255,6 +324,143 @@ public class TitlePage extends JFrame {
         return l;
     }
 
+    static JPanel pageContent(String title) {
+        JPanel content = new JPanel(new BorderLayout(0, 16));
+        content.setOpaque(false);
+        content.setPreferredSize(new Dimension(720, 400));
+        content.add(heading(title), BorderLayout.NORTH);
+        return content;
+    }
+
+    static GradientPanel box() {
+        GradientPanel box = new GradientPanel(Color.WHITE, new Color(0xE6EDF7), false);
+        box.setBorder(new CompoundBorder(new LineBorder(BOX_BORDER), new EmptyBorder(12, 14, 12, 14)));
+        return box;
+    }
+
+    static JLabel label(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font(BODY, Font.BOLD, 11));
+        l.setForeground(NAVY);
+        return l;
+    }
+
+    static JTextField field(int columns) {
+        JTextField f = new JTextField(columns);
+        f.setFont(new Font(BODY, Font.PLAIN, 12));
+        return f;
+    }
+
+    static JPasswordField passwordField(int columns) {
+        JPasswordField f = new JPasswordField(columns);
+        f.setFont(new Font(BODY, Font.PLAIN, 12));
+        return f;
+    }
+
+    static <T> JComboBox<T> combo() {
+        JComboBox<T> c = new JComboBox<>();
+        c.setFont(new Font(BODY, Font.PLAIN, 11));
+        c.setBackground(Color.WHITE);
+        return c;
+    }
+
+    static JSpinner spinner() {
+        JSpinner s = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));
+        s.setFont(new Font(BODY, Font.PLAIN, 11));
+        ((DefaultFormatter) ((JSpinner.DefaultEditor) s.getEditor()).getTextField().getFormatter()).setCommitsOnValidEdit(true);
+        return s;
+    }
+
+    static JLabel message() {
+        JLabel m = new JLabel(" ");
+        m.setFont(new Font(BODY, Font.PLAIN, 11));
+        m.setForeground(ERROR);
+        return m;
+    }
+
+    static void error(JLabel message, String text) {
+        message.setForeground(ERROR);
+        message.setText(text);
+    }
+
+    static void success(JLabel message, String text) {
+        message.setForeground(SUCCESS);
+        message.setText(text);
+    }
+
+    static JTable table(String... columns) {
+        JTable table = new JTable(new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        }) {
+            @Override
+            public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
+                Component c = super.prepareRenderer(renderer, row, column);
+                if (!isRowSelected(row)) {
+                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(0xEEF3FA));
+                }
+                return c;
+            }
+        };
+        table.setFont(new Font(BODY, Font.PLAIN, 11));
+        table.setRowHeight(20);
+        table.setGridColor(new Color(0xD5DDE8));
+        table.setSelectionBackground(new Color(0xFFE7AE));
+        table.setSelectionForeground(Color.BLACK);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFillsViewportHeight(true);
+        table.getTableHeader().setReorderingAllowed(false);
+        table.getTableHeader().setFont(new Font(BODY, Font.BOLD, 11));
+        table.getTableHeader().setBackground(NAVY);
+        table.getTableHeader().setForeground(Color.WHITE);
+        return table;
+    }
+
+    static void setRows(JTable table, List<Object[]> rows) {
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
+        for (Object[] row : rows) {
+            model.addRow(row);
+        }
+    }
+
+    static void widths(JTable table, int... widths) {
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+    }
+
+    static JScrollPane scroll(JComponent c) {
+        JScrollPane s = new JScrollPane(c);
+        s.setBorder(new LineBorder(BOX_BORDER));
+        s.getViewport().setBackground(Color.WHITE);
+        return s;
+    }
+
+    static String money(BigDecimal amount) {
+        return "$" + amount.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    static String date(LocalDateTime date) {
+        return date.format(DateTimeFormatter.ofPattern("MM/dd/yyyy h:mm a"));
+    }
+
+    static JPanel signInNotice(TitlePage app, String text) {
+        JPanel line = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        line.setOpaque(false);
+        JLabel l = new JLabel(text + "  ");
+        l.setFont(new Font(BODY, Font.PLAIN, 11));
+        l.setForeground(MUTED);
+        line.add(l);
+        line.add(link("Sign in", () -> app.showPage("Sign In")));
+        JPanel holder = new JPanel(new BorderLayout());
+        holder.setOpaque(false);
+        holder.add(line, BorderLayout.NORTH);
+        return holder;
+    }
+
     // ---------- Small builders ----------
 
     private JPanel featureCard(RetroIcon icon, String title, String desc, Runnable action) {
@@ -277,6 +483,9 @@ public class TitlePage extends JFrame {
         JLabel info = new JLabel(desc);
         info.setFont(new Font(BODY, Font.PLAIN, 11));
         info.setForeground(MUTED);
+        if (icon == RetroIcon.CART) {
+            cartInfo = info;
+        }
         text.add(name);
         text.add(info);
 
@@ -352,6 +561,21 @@ public class TitlePage extends JFrame {
                     : new GradientPaint(0, 0, c1, 0, getHeight(), c2));
             g2.fillRect(0, 0, getWidth(), getHeight());
             g2.dispose();
+        }
+    }
+
+    static class Item {
+        final int id;
+        final String name;
+
+        Item(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return name;
         }
     }
 

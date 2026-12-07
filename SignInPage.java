@@ -3,16 +3,16 @@ import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import database.DatabaseConnection;
+
+import dao.CustomerDAO;
+import model.Customer;
 
 // Sign In page. Customers sign in with their email and password.
 public class SignInPage extends JPanel {
 
     private final TitlePage app;
+    private final CustomerDAO customers = new CustomerDAO();
     private final JTextField email = new JTextField(26);
     private final JPasswordField password = new JPasswordField(26);
     private final JLabel message = new JLabel(" ");
@@ -121,7 +121,6 @@ public class SignInPage extends JPanel {
         return line;
     }
 
-    // TODO: move this query into CustomerDAO once it's written
     private void trySignIn() {
         String emailText = email.getText().trim();
         String passText = new String(password.getPassword());
@@ -134,23 +133,16 @@ public class SignInPage extends JPanel {
             return;
         }
 
-        // Password is checked in Java because MySQL's = ignores upper/lower case
-        String sql = "SELECT CustomerID, Name, Password FROM Customer WHERE Email = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, emailText);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next() && rs.getString("Password").equals(passText)) {
-                    int id = rs.getInt("CustomerID");
-                    String name = rs.getString("Name");
-                    email.setText("");
-                    password.setText("");
-                    message.setText(" ");
-                    app.signIn(id, name);
-                } else {
-                    password.setText("");
-                    message.setText("Wrong email or password.");
-                }
+        try {
+            Customer customer = customers.login(emailText, passText);
+            if (customer != null) {
+                email.setText("");
+                password.setText("");
+                message.setText(" ");
+                app.signIn(customer.getCustomerID(), customer.getName());
+            } else {
+                password.setText("");
+                message.setText("Wrong email or password.");
             }
         } catch (SQLException ex) {
             message.setText("Couldn't connect to the database. Is MySQL running?");
